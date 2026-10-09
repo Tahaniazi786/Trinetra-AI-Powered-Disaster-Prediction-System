@@ -46,7 +46,5 @@ ehthumbs.db
 # Personal & One-Off Scripts / Presentations
 *.pptx
 *.pdf
-compress_rainfall.py
-convert_rainfall.py
-safe_rainfall_pipeline.py
-/src/
+arch_diagram.png
+generate_architecture_pdf.py
