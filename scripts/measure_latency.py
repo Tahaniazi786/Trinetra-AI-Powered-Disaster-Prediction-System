@@ -21,16 +21,17 @@ def summarize(name, xs, oks):
     p95 = xs[min(len(xs) - 1, int(0.95 * len(xs)))]
     print(f"{name}: n={len(xs)} ok={sum(oks)}/{len(oks)}  median={statistics.median(xs):.0f} ms  p95={p95:.0f} ms  min={xs[0]:.0f}  max={xs[-1]:.0f}")
 lat, oks = [], []
-cold, ok0 = get(f"{base}/weather/live?city={urllib.parse.quote(cities[0])}"); print(f"cold first call: {cold:.0f} ms ok={ok0}")
+prefix = "/api" if "vercel.app" in base and not base.endswith("/api") else ""
+cold, ok0 = get(f"{base}{prefix}/weather/live?city={urllib.parse.quote(cities[0])}"); print(f"cold first call: {cold:.0f} ms ok={ok0}")
 for i in range(n):
-    t, ok = get(f"{base}/weather/live?city={urllib.parse.quote(cities[i % len(cities)])}"); oks.append(ok)
+    t, ok = get(f"{base}{prefix}/weather/live?city={urllib.parse.quote(cities[i % len(cities)])}"); oks.append(ok)
     if ok: lat.append(t)
     time.sleep(0.5)
 summarize("GET /weather/live (end to end)", lat, oks)
 payload = json.dumps({"rainfall": 5.0, "humidity": 80.0, "temperature": 28.0, "pressure": 1000.0, "wind_speed": 20.0, "magnitude": 0.0, "time": 12, "location_name": "Mumbai"}).encode()
 lat2, oks2 = [], []
 for i in range(n):
-    t, ok = get(f"{base}/predict", payload); oks2.append(ok)
+    t, ok = get(f"{base}{prefix}/predict", payload); oks2.append(ok)
     if ok: lat2.append(t)
     time.sleep(0.2)
 summarize("POST /predict (models only)", lat2, oks2)
