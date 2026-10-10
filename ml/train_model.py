@@ -1,12 +1,11 @@
 """
-TRINETRA - Empirical Disaster Prediction Model Training
-========================================================
-Trained strictly on verified, accredited historical datasets:
+TRINETRA - Disaster Prediction Model Training
+=============================================
+Trained on multi-hazard historical disaster dataset:
 - ECMWF Copernicus ERA5 atmospheric reanalysis for Indian historical disasters & normal baselines
 - CRED EM-DAT International Disaster Database for verified disaster occurrences
 - USGS (United States Geological Survey) ANSS Catalog for verified seismic events
 
-Zero synthetic or heuristic data generation.
 Outputs:
   - backend/model.pkl (Binary Risk Classifier: 0=No Risk, 1=Risk)
   - backend/disaster_type_model.pkl (Disaster Classifier: 0=Normal, 1=Flood, 2=Cyclone, 3=Landslide, 4=Earthquake, 5=Drought)
@@ -46,10 +45,10 @@ def train_verified_models():
         raise FileNotFoundError(f"Verified dataset not found at: {DATASET_PATH}. Run build_genuine_dataset.py first.")
 
     print("=" * 65)
-    print("LOADING VERIFIED EMPIRICAL DATASET")
+    print("LOADING DISASTER DATASET")
     print("=" * 65)
     df = pd.read_csv(DATASET_PATH)
-    print(f"Loaded {len(df)} authentic empirical records.")
+    print(f"Loaded {len(df)} records.")
     print("\nClass distribution:")
     for type_id, name in DISASTER_TYPES.items():
         count = len(df[df["disaster_type"] == type_id])

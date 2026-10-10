@@ -370,12 +370,12 @@ export default function AboutPage() {
               </div>
               <p className="text-slate-300 text-base md:text-lg leading-relaxed">
                 TRINETRA bridges the critical gap between raw meteorological telemetry and life-saving disaster response.
-                By evaluating genuine atmospheric sensor measurements against verified physical disaster benchmarks, the system delivers
+                By evaluating multi-hazard atmospheric and seismic sensor measurements against historical disaster benchmarks, the system delivers
                 calibrated vulnerability percentages, concrete safety directives, and humanitarian relief actions to emergency teams,
                 administrators, and citizens before catastrophe strikes.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
-                {["100% Empirical Data", "No Synthetic Noise", "Pan-India Coverage", "Actionable Directives", "Sub-Second Latency"].map((tag) => (
+                {["Multi-Hazard Evaluation", "Pan-India Coverage", "Actionable Directives", "Low-Latency Inference"].map((tag) => (
                   <span key={tag} className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs px-3 py-1 rounded-full font-medium">
                     {tag}
                   </span>

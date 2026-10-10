@@ -26,7 +26,7 @@
 
 Disaster response often suffers from the critical latency gap between raw meteorological telemetry and actionable emergency directives. TRINETRA eliminates this gap by:
 1. Ingesting live surface atmospheric observations (precipitation, wind velocity, temperature, barometric pressure, relative humidity) and real-time seismic tremors.
-2. Running low-latency ML inference across dual calibrated ensembles (98.17% binary risk accuracy, 97.15% multi-class hazard accuracy).
+2. Running low-latency ML inference across dual calibrated ensembles (evaluated under both random hold-out and leakage-aware event-wise validation).
 3. Mapping threat probabilities directly to **NDMA (National Disaster Management Authority) safety directives**, relief logistics (shelters, NDRF teams, medical triage), and **official 24/7 emergency helplines**.
 4. Providing a watermark-free **Tactical Geospatial Threat Map** covering every city, district, and town across India.
 
@@ -79,20 +79,31 @@ flowchart TD
 
 ---
 
-## 🔬 Machine Learning & Empirical Validation
+## 🔬 Machine Learning Evaluation & Dataset Caveats
 
-The model pipeline is trained on `ml/verified_disaster_dataset.csv` (10,362 genuine records) without synthetic random noise loops:
+### Evaluation (what the numbers mean)
 
-- **Risk Binary Classifier (Random Forest):** **98.17% Empirical Accuracy** (Precision: 0.99, Recall: 0.98, F1: 0.99)
-- **Hazard Type Classifier (Gradient Boosting):** **97.15% Empirical Accuracy** (Precision: 0.97, Recall: 0.97, F1: 0.97)
-- **Inference Latency:** $<80$ ms per transaction
-- **Feature Importances:**
-  - Surface Atmospheric Pressure ($h\text{Pa}$): **27.2%**
-  - Surface Temperature ($^\circ\text{C}$): **21.6%**
-  - Rainfall Accumulation ($mm$): **18.1%**
-  - Relative Humidity ($\%$): **13.5%**
-  - Seismic Richter Magnitude ($M$): **7.9%**
-  - Wind Velocity ($km/h$): **7.7%**
+| Protocol | Binary RF acc. | Six-class GB acc. |
+|---|---|---|
+| Random 80:20 hold-out (original baseline) | 98.17% | 97.15% |
+| Event-wise 5-fold CV (whole windows held out) | 91.3% | 81.5% |
+| City-blocked 5-fold CV | 83.3% | 67.7% |
+| Weather-only 5-class (no Earthquake class), event-wise / city-blocked | — | 80.8% / 59.2% |
+
+> **Note on Protocol:** The random 80:20 hold-out split is optimistic because successive hourly measurements from the same multi-day physical disaster event appear in both training and test partitions. For realistic generalization performance, refer to the **event-wise** or **city-blocked** cross-validation metrics. The evaluation corpus comprises 94 windows (46 hazard events, 48 normal city-season baselines); confidence intervals are approximately ±4 points (binary) and ±7 points (six-class). All experiments can be reproduced using `scripts/` (see [`scripts/RUN_ORDER.md`](scripts/RUN_ORDER.md)).
+
+### Dataset Caveats & Implementation Notes
+* **Earthquake rows are templated, not observed:** All 19 earthquake events share a 15-hour weather sequence template (rainfall 0; humidity 40, 43, 46, ...; temperature 20, 22, 24, ...; pressure 995, 997, ...; wind 4, 5, 6, ...); only the seismic magnitude differs. 
+* **Normal windows are mild-season city samples:** 12 cities × mild summer / post-monsoon autumn / pre-monsoon spring / winter (144 h each); none is a monsoon window, so seasonality is confounded with the label.
+* **Window labels:** Every hour of an active disaster window is labelled hazard, including lead-in and recession tails.
+* **Drought dynamics:** Drought is a slow hydrological process and is imperfectly captured by isolated 72–216 h observation windows.
+* **Deployed service heuristic:** In the live application backend, when a raw model threat score falls below 15, the service substitutes a city/state keyword baseline for the hazard type and an advisory threat percentage.
+* **Inference latency:** Standalone CPU model inference is approximately 15–17 ms per transaction. Real-world end-to-end latency across the deployed Vercel API can be measured using `scripts/measure_latency.py`.
+
+### Licensing & Attribution
+* **ECMWF ERA5:** CC BY 4.0 with attribution to the Copernicus Climate Change Service.
+* **USGS ANSS:** Public Domain US Geological Survey seismic catalog.
+* **CRED EM-DAT (UCLouvain):** Non-commercial academic research use with citation. The bundled dataset `ml/verified_disaster_dataset.csv` contains only ERA5 atmospheric reanalysis variables and USGS magnitudes indexed by historical disaster event identifiers. Users requiring raw socio-economic impact tables or mortality records should register and obtain them directly from [EM-DAT](https://www.emdat.be).
 
 ---
 
@@ -143,6 +154,10 @@ Trinetra-AI-Powered-Disaster-Prediction-System/
 ├── 📁 ml/                         # Machine Learning Pipeline
 │   ├── train_model.py             # Reproducible dual-ensemble training script
 │   └── verified_disaster_dataset.csv # Clean verified training dataset
+├── 📁 scripts/                    # Reproduction & evaluation suite (CV protocols, benchmarks, latency)
+│   ├── evaluate_trinetra.py       # Main evaluation script
+│   ├── RUN_ORDER.md               # Step-by-step reproduction guide
+│   └── measure_latency.py         # End-to-end deployed API latency benchmark
 └── 📁 public/                     # Pre-compiled static assets for Edge CDN
     ├── index.html
     └── assets/
