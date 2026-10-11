@@ -100,10 +100,17 @@ flowchart TD
 * **Deployed service heuristic:** In the live application backend, when a raw model threat score falls below 15, the service substitutes a city/state keyword baseline for the hazard type and an advisory threat percentage.
 * **Inference latency:** Standalone CPU model inference is approximately 15–17 ms per transaction. Real-world end-to-end latency across the deployed Vercel API can be measured using `scripts/measure_latency.py`.
 
-### Licensing & Attribution
-* **ECMWF ERA5:** CC BY 4.0 with attribution to the Copernicus Climate Change Service.
-* **USGS ANSS:** Public Domain US Geological Survey seismic catalog.
-* **CRED EM-DAT (UCLouvain):** Non-commercial academic research use with citation. The bundled dataset `ml/verified_disaster_dataset.csv` contains only ERA5 atmospheric reanalysis variables and USGS magnitudes indexed by historical disaster event identifiers. Users requiring raw socio-economic impact tables or mortality records should register and obtain them directly from [EM-DAT](https://www.emdat.be).
+## Data and licensing
+`ml/verified_disaster_dataset.csv` holds 10,362 hourly records in 94 event or city-season windows.
+- Atmospheric variables for the 27 ERA5-based event windows and the 48 normal windows come from
+  ERA5 reanalysis (CC BY 4.0; attribute the Copernicus Climate Change Service).
+- The 330 earthquake rows (19 USGS events) carry USGS magnitudes (public domain), but their
+  atmospheric values are a fixed template (rainfall 0; humidity 40, 43, 46, ...; temperature
+  20, 22, 24, ...; pressure 995, 997, ...; wind 4, 5, 6, ...) and are NOT ERA5 observations.
+- Event selection, dates and hazard classes come from EM-DAT (CRED/UCLouvain). EM-DAT is free
+  for research under its terms of use, requires citation, and forbids creating derivative
+  databases of EM-DAT or passing EM-DAT content to unauthorised users. Users who need EM-DAT records must obtain them from
+  https://www.emdat.be.
 
 ---
 

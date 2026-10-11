@@ -375,7 +375,7 @@ export default function AboutPage() {
                 administrators, and citizens before catastrophe strikes.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
-                {["Multi-Hazard Evaluation", "Pan-India Coverage", "Actionable Directives", "Low-Latency Inference"].map((tag) => (
+                {["Multi-Hazard Evaluation", "Pan-India Coverage", "Actionable Directives", "Fast model inference"].map((tag) => (
                   <span key={tag} className="bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs px-3 py-1 rounded-full font-medium">
                     {tag}
                   </span>
